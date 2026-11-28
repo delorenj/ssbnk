@@ -200,7 +200,7 @@ Python environment.
 Both Linux manifests include both clipboard utilities. GNOME uses its Shell
 companion instead of either utility for background clipboard writes; Hyprland
 uses `wl-copy`; the supported non-GNOME X11 path uses `xclip`. Install and
-authorize **1Password CLI (`op`) separately** on either platform; the packages
+authorize **`op` CLI separately** on either platform; the packages
 do not provide it.
 
 Once qualified, open the Mac DMG, copy **SSBNK Client.app** to Applications,
@@ -242,8 +242,8 @@ Package removal does not replace a controlled handover or reset the ledger.
    secret reference into **DeLoSecrets reference**. For example,
    `op://DeLoSecrets/<existing-item-id>/credential` is a **placeholder**, not
    a provisioned item or known UUID. Copy the real item/field reference from
-   1Password; do not paste a raw key into client settings or add it to files.
-4. Unlock/authorize 1Password CLI for the graphical session. `op` must be on
+   DeLoSecrets; do not paste a raw key into client settings or add it to files.
+4. Unlock/authorize `op` CLI for the graphical session. `op` must be on
    the launched app's PATH, including launch-at-login, not just an interactive
    shell's PATH. Both clients run bounded `op read` through memory pipes with
    a 15-second deadline and redacted credential errors; they don't use
@@ -424,7 +424,7 @@ or same-UUID recovery after a lost reply. `scripts/install-remote-client.sh`
 installs that **legacy** uploader, not the tray packages; it sources
 `~/.config/ssbnk/remote.env` and can write a plaintext upload key. Do not use it
 for new tray setup or rerun it during handover. Existing plaintext migration
-must be verified in 1Password without writing a new raw-key file; these docs
+must be verified in DeLoSecrets without writing a new raw-key file; these docs
 and the candidates do not claim that cleanup has occurred.
 
 ClipCascade is **optional ordinary clipboard synchronization only**. If

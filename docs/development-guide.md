@@ -12,7 +12,7 @@ Install the following tools:
 - Node.js 22.12 or newer;
 - Docker with Docker Compose;
 - mise for the repository tasks; and
-- 1Password CLI only when you need injected nondevelopment configuration.
+- `op` CLI only when you need injected nondevelopment configuration.
 
 The container includes `ffmpeg` and `wl-copy`. Install them on the host only if
 you run the Go binary or desktop scripts directly.

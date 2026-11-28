@@ -46,7 +46,7 @@ The build combines a small set of established tools:
 | UI | Astro 7, React 19, TypeScript, Tailwind CSS 4 | Static screenshot gallery |
 | Image | Multi-stage Docker build on Alpine 3.22 | One deployable artifact |
 | Development | Docker Compose and mise | Isolated local stack and checks |
-| Production | Docker Compose, systemd, Traefik, 1Password | Digest-pinned operation |
+| Production | Docker Compose, systemd, Traefik, DeLoSecrets | Digest-pinned operation |
 
 ## Data and security model
 
@@ -57,7 +57,7 @@ Only the network-disabled clipboard bridge receives the exact Wayland socket
 and read-only state directory. The cleanup job also has no network.
 
 `POST /upload` requires `SSBNK_UPLOAD_KEY`. Production injects the value at
-runtime through the deployment hub's 1Password environment template; the
+runtime through the deployment hub's DeLoSecrets environment template; the
 source repository contains no credential value.
 
 ## Related documentation

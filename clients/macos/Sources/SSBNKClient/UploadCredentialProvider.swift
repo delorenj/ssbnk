@@ -40,7 +40,7 @@ struct UploadCredentialProvider: UploadCredentialProviding {
             }
             while !openDescriptors.isEmpty || process.isRunning {
                 guard Date() < deadline, !Task.isCancelled else {
-                    throw UploadFailure(code: "CREDENTIAL", message: "Vault resolution timed out; authorize 1Password CLI.", retryable: false)
+                    throw UploadFailure(code: "CREDENTIAL", message: "Vault resolution timed out; authorize `op` CLI.", retryable: false)
                 }
                 for descriptor in Array(openDescriptors) {
                     var buffer = [UInt8](repeating: 0, count: 4096)
@@ -59,7 +59,7 @@ struct UploadCredentialProvider: UploadCredentialProviding {
                 try await Task.sleep(nanoseconds: 10_000_000)
             }
             guard process.terminationStatus == 0, let value = String(data: bytes, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty, !value.contains("\n"), !value.contains("\r"), !value.contains("\0") else {
-                throw UploadFailure(code: "CREDENTIAL", message: "Vault access denied or malformed; unlock and authorize 1Password CLI.", retryable: false)
+                throw UploadFailure(code: "CREDENTIAL", message: "Vault access denied or malformed; check that the `op` CLI can read DeLoSecrets.", retryable: false)
             }
             return value
         }.value

@@ -16,7 +16,7 @@ def resolve_credential(reference: str, timeout: float = 15) -> str:
         raise CredentialError("Choose a DeLoSecrets op:// reference")
     executable = shutil.which("op")
     if not executable:
-        raise CredentialError("Install 1Password CLI and authorize this desktop session")
+        raise CredentialError("Install `op` CLI and authorize this desktop session")
     process = subprocess.Popen(
         [executable, "read", reference],
         stdin=subprocess.DEVNULL,
@@ -35,7 +35,7 @@ def resolve_credential(reference: str, timeout: float = 15) -> str:
     try:
         while selector.get_map():
             if time.monotonic() >= deadline:
-                raise CredentialError("Vault resolution timed out; authorize 1Password")
+                raise CredentialError("Vault resolution timed out; authorize DeLoSecrets")
             for key, _ in selector.select(min(0.2, max(0, deadline - time.monotonic()))):
                 data = os.read(key.fd, 4096)
                 if not data:
@@ -46,7 +46,7 @@ def resolve_credential(reference: str, timeout: float = 15) -> str:
                     raise CredentialError("Vault response exceeds credential bound")
                 buffer.extend(data)
         if process.wait(timeout=max(0.01, deadline - time.monotonic())) != 0:
-            raise CredentialError("Vault access denied; unlock and authorize 1Password CLI")
+            raise CredentialError("Vault access denied; check that the `op` CLI can read DeLoSecrets")
         try:
             credential = buffers["stdout"].decode("utf-8").strip()
         except UnicodeDecodeError as error:
