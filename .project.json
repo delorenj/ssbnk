@@ -19,7 +19,6 @@
       "provisioning_state": "provisioned"
     }
   },
-  "status": "planned",
   "source_artifacts": [],
   "template": {
     "commonproject": {
