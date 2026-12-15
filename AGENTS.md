@@ -38,7 +38,7 @@ Full generated docs live in `docs/` (start at `docs/index.md`).
 - `web/html/` holds the live hosted assets.
 
 ### 4) Scripts (`/scripts`)
-- `paste-image.sh`: Ctrl+Shift+V shortcut handler. Sets image data on clipboard, simulates Ctrl+V via ydotool, restores original clipboard. Symlinked to `~/.local/bin/ssbnk-paste-image`.
+- `paste-image.sh`: Ctrl+Shift+V shortcut handler. If the clipboard holds an http(s) image URL it pastes that image (ssbnk URLs resolve to the hosted file, others are downloaded); otherwise the last screenshot. Sets image data on clipboard, waits for the hotkey's physical modifiers to lift (else the app sees Ctrl+Shift+V = paste-as-plain-text), simulates Ctrl+V via ydotool, restores original clipboard. Symlinked to `~/.local/bin/ssbnk-paste-image`.
 - `remote-screenshot-upload.sh`: Uploader for remote machines. Uses inotifywait (Linux) or fswatch (macOS) to watch for new screenshots and POST them to the upload endpoint (with retries and event dedupe).
 - `install-remote-client.sh`: Interactive installer for remote machines — deps, `~/.config/ssbnk/remote.env`, systemd user service (Linux) or launchd agent (macOS), guided macOS privacy (TCC) grant flow, end-to-end test.
 - `cleanup.sh`: Retention-based cleanup run by the ssbnk-cleanup container via cron.
