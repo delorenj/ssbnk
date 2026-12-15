@@ -6,13 +6,13 @@ trap 'rm -rf "$root"' EXIT
 mkdir -p "$root/bin" "$root/state" "$root/hosted"
 script="$(cd "$(dirname "$0")" && pwd)/paste-image.sh"
 export SSBNK_STATE_DIR="$root/state" SSBNK_HOSTED_DIR="$root/hosted"
-export SSBNK_TEST_ROOT="$root" PATH="$root/bin:$PATH"
+export SSBNK_TEST_ROOT="$root" PATH="$root/bin:$PATH" SSBNK_SKIP_MODIFIER_WAIT=1
 printf 'original URL' > "$root/original"
 cp "$root/original" "$root/clipboard"
 printf 'image bytes' > "$root/hosted/shot.png"
 printf 'shot.png\n' > "$root/state/last-screenshot"
 
-for command in wl-copy wl-paste ydotool notify-send sleep; do
+for command in wl-copy wl-paste ydotool notify-send sleep curl file; do
     ln -s "$root/bin/shim" "$root/bin/$command"
 done
 cat > "$root/bin/shim" <<'SHIM'
@@ -36,6 +36,13 @@ case "${0##*/}" in
         if [ -f "$root/fail-key" ]; then exit 1; fi ;;
     notify-send) printf 'notify %s\n' "$*" >> "$root/calls" ;;
     sleep) : ;;
+    curl)
+        printf 'curl %s\n' "$*" >> "$root/calls"
+        if [ -f "$root/fail-curl" ]; then exit 22; fi
+        out=""; prev=""
+        for a in "$@"; do [ "$prev" = "-o" ] && out=$a; prev=$a; done
+        cat "$root/remote-body" > "$out" ;;
+    file) cat "$root/remote-mime" ;;
 esac
 SHIM
 chmod +x "$root/bin/shim"
@@ -112,4 +119,33 @@ cmp "$root/hosted/shot.png" "$root/clipboard"
 grep -q '^notify ssbnk Could not restore text clipboard$' "$root/calls"
 grep -q '^ssbnk: Could not restore text clipboard$' "$root/stderr"
 rm "$root/fail-restore"
+
+# Clipboard holds an ssbnk URL for a hosted file: paste THAT file, not the marker.
+printf 'other bytes' > "$root/hosted/other.png"
+printf '  https://ss.delo.sh/other.png\n' > "$root/original"
+cp "$root/original" "$root/clipboard"
+: > "$root/calls"
+bash "$script"
+cmp "$root/original" "$root/clipboard"
+grep -q '^wl-copy --type image/png$' "$root/calls"
+if grep -q '^curl' "$root/calls"; then printf 'hosted URL must not download\n' >&2; exit 1; fi
+
+# Any other image URL is downloaded and pasted with its sniffed type.
+printf 'remote jpeg' > "$root/remote-body"
+printf 'image/jpeg\n' > "$root/remote-mime"
+printf 'https://example.com/a/pic?x=1' > "$root/original"
+cp "$root/original" "$root/clipboard"
+: > "$root/calls"
+bash "$script"
+cmp "$root/original" "$root/clipboard"
+grep -q '^curl .*https://example.com/a/pic?x=1$' "$root/calls"
+grep -q '^wl-copy --type image/jpeg$' "$root/calls"
+
+# A URL that is not an image, or will not download, fails without touching the clipboard.
+printf 'text/html\n' > "$root/remote-mime"
+assert_failure 'Clipboard URL is not an image (text/html)'
+touch "$root/fail-curl"
+assert_failure 'Could not download https://example.com/a/pic?x=1'
+rm "$root/fail-curl"
+if ls "${TMPDIR:?}"/ssbnk-fetch.* >/dev/null 2>&1; then printf 'leaked download temp file\n' >&2; exit 1; fi
 printf 'paste-image shell contract passed\n'
